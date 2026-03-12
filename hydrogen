@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydrogen Generator — Complete Build Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap');
+
+  :root {
+    --bg: #0a0f1a;
+    --panel: #111827;
+    --panel2: #1a2234;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #00ff9d;
+    --accent3: #ff6b35;
+    --warn: #ffd93d;
+    --danger: #ff3860;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --h2: #00aaff;
+    --o2: #ff4444;
+    --water: #0099cc;
+    --elec: #ffcc00;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a0f1a 0%, #0d1f3c 50%, #0a1628 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 40px rgba(0,212,255,0.15);
+  }
+
+  .logo {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+  header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+
+  /* ── MAIN DIAGRAM SVG ── */
+  .diagram-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+
+  svg text { font-family: 'Barlow', sans-serif; }
+  svg .mono { font-family: 'Share Tech Mono', monospace; }
+
+  /* ── COMPONENT GRID ── */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .comp-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .comp-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .comp-card-header {
+    background: var(--panel2);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comp-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .comp-card-header h3 {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .comp-card-header .comp-num {
+    margin-left: auto;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .comp-card-body { padding: 16px 18px; }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(30,58,95,0.4);
+    font-size: 13px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-label { color: var(--muted); }
+  .spec-val {
+    color: var(--accent2);
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .cost-badge {
+    display: inline-block;
+    background: rgba(0,255,157,0.1);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  /* ── WARNING BOXES ── */
+  .warn-box {
+    background: rgba(255,61,56,0.08);
+    border: 1px solid var(--danger);
+    border-left: 4px solid var(--danger);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .warn-box .icon { font-size: 22px; flex-shrink: 0; }
+  .warn-box p { font-size: 14px; line-height: 1.5; }
+  .warn-box strong { color: var(--danger); }
+
+  .tip-box {
+    background: rgba(0,255,157,0.06);
+    border: 1px solid var(--accent2);
+    border-left: 4px solid var(--accent2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .tip-box .icon { font-size: 22px; flex-shrink: 0; }
+  .tip-box p { font-size: 14px; line-height: 1.5; }
+  .tip-box strong { color: var(--accent2); }
+
+  /* ── STEP GUIDE ── */
+  .step-list { display: flex; flex-direction: column; gap: 20px; margin: 24px 0; }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+  }
+
+  .step-num {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    color: #000;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .step-body h4 {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+  .step-body p { font-size: 14px; color: var(--text); line-height: 1.6; }
+  .step-body ul { margin: 8px 0 0 16px; }
+  .step-body li { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .step-body li strong { color: var(--text); }
+
+  /* ── MATERIALS TABLE ── */
+  .mat-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 13px;
+  }
+  .mat-table th {
+    background: var(--panel2);
+    color: var(--accent);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .mat-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .mat-table tr:hover td { background: rgba(0,212,255,0.04); }
+  .mat-table .cost { color: var(--accent2); font-family: 'Share Tech Mono', monospace; font-weight: 600; }
+  .mat-table .item { font-weight: 600; }
+  .mat-table .total-row td { background: rgba(0,212,255,0.08); font-weight: 700; border-top: 2px solid var(--accent); }
+
+  /* ── USES GRID ── */
+  .uses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+  }
+
+  .use-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .use-card:hover { border-color: var(--accent2); transform: translateY(-3px); }
+  .use-card .use-icon { font-size: 40px; margin-bottom: 12px; }
+  .use-card h3 { font-weight: 700; font-size: 16px; margin-bottom: 8px; color: var(--accent); }
+  .use-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .use-card .savings {
+    display: inline-block;
+    margin-top: 12px;
+    background: rgba(0,255,157,0.1);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ── CHEMISTRY ── */
+  .chem-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .chem-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .chem-row:last-child { border-bottom: none; }
+  .chem-label { color: var(--muted); min-width: 90px; font-size: 11px; text-transform: uppercase; }
+  .chem-eq { color: var(--accent2); }
+  .chem-h2 { color: var(--h2); font-weight: 700; }
+  .chem-o2 { color: var(--o2); font-weight: 700; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 16px 20px; flex-wrap: wrap; }
+    .nav-tabs { margin-left: 0; width: 100%; }
+    main { padding: 20px 16px; }
+    .section-title { font-size: 26px; }
+  }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 24px 0;
+    margin: 20px 0;
+  }
+
+  .flow-node {
+    background: var(--panel2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 120px;
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+  }
+  .flow-node:hover { border-color: var(--accent); }
+  .flow-node .fn-icon { font-size: 28px; margin-bottom: 6px; }
+  .flow-node .fn-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .flow-node .fn-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .flow-arrow {
+    font-size: 24px;
+    color: var(--accent);
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .flow-arrow.h2 { color: var(--h2); }
+  .flow-arrow.elec { color: var(--elec); }
+
+  .legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+    padding: 12px 16px;
+    background: var(--panel2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+  .print-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    margin: 8px 8px 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .print-btn:hover { opacity: 0.85; }
+
+  @media print {
+    header, .nav-tabs, .tab-btn, .print-btn { display: none !important; }
+    .tab-content { display: block !important; }
+    body { background: white; color: #111; }
+    .panel, .comp-card, .step { background: #f8f8f8 !important; border-color: #ccc !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡</div>
+  <div>
+    <h1>HydroGen Home</h1>
+    <p>Complete Build Guide — Water Electrolysis Hydrogen Generator for Tier-3 Cities &amp; Rural India</p>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('diagram')">📐 Full Diagram</button>
+    <button class="tab-btn" onclick="showTab('components')">🔩 Components</button>
+    <button class="tab-btn" onclick="showTab('build')">🔧 Build Steps</button>
+    <button class="tab-btn" onclick="showTab('materials')">🛒 Buy List</button>
+    <button class="tab-btn" onclick="showTab('uses')">🏠 How to Use</button>
+    <button class="tab-btn" onclick="showTab('science')">⚗️ Science</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ TAB 1: DIAGRAM -->
+<div class="tab-content active" id="tab-diagram">
+  <div class="section-title">Complete System Diagram</div>
+  <p class="section-sub">Every part, every connection — exactly where it goes. Click a tab above to explore each section in detail.</p>
+
+  <div class="warn-box">
+    <span class="icon">⚠️</span>
+    <p><strong>SAFETY FIRST:</strong> This device produces hydrogen gas. Always use in a well-ventilated area. Never use in a sealed room. Install the flashback arrestor — it is NOT optional. Keep away from open flames during assembly.</p>
+  </div>
+
+  <!-- SYSTEM FLOW -->
+  <div class="diagram-wrap">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:20px;">System Flow — Electricity + Water → Hydrogen Fuel</div>
+
+    <div class="flow-diagram">
+      <div class="flow-node" style="border-color:#ffd93d;">
+        <div class="fn-icon">🔋</div>
+        <div class="fn-name">Power Source</div>
+        <div class="fn-sub">12V Battery / Solar / Alternator</div>
+      </div>
+      <div class="flow-arrow elec">⚡→</div>
+      <div class="flow-node" style="border-color:#ffd93d;">
+        <div class="fn-icon">🎛️</div>
+        <div class="fn-name">PWM Controller</div>
+        <div class="fn-sub">Controls current 8–15A</div>
+      </div>
+      <div class="flow-arrow elec">⚡→</div>
+      <div class="flow-node" style="border-color:#00d4ff;">
+        <div class="fn-icon">🫙</div>
+        <div class="fn-name">Water Tank</div>
+        <div class="fn-sub">Distilled water + KOH</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="border-color:#00d4ff;background:rgba(0,212,255,0.08);">
+        <div class="fn-icon">⚡</div>
+        <div class="fn-name">Electrolysis Cell</div>
+        <div class="fn-sub">316L SS plates · 11 cells</div>
+      </div>
+      <div class="flow-arrow h2">💨→</div>
+      <div class="flow-node" style="border-color:#0099cc;">
+        <div class="fn-icon">💧</div>
+        <div class="fn-name">Bubbler</div>
+        <div class="fn-sub">Cleans gas · water seal</div>
+      </div>
+      <div class="flow-arrow h2">→</div>
+      <div class="flow-node" style="border-color:#ff6b35;">
+        <div class="fn-icon">🛡️</div>
+        <div class="fn-name">Flashback Arrestor</div>
+        <div class="fn-sub">Safety · stops flame</div>
+      </div>
+      <div class="flow-arrow h2">→</div>
+      <div class="flow-node" style="border-color:#00ff9d;">
+        <div class="fn-icon">🔥</div>
+        <div class="fn-name">END USE</div>
+        <div class="fn-sub">Stove / Engine / Heater</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#ffd93d;"></div> Electrical DC current</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#0099cc;"></div> Water flow</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00aaff;"></div> Hydrogen gas (H₂)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff4444;"></div> Oxygen gas (O₂) — vented to air</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6b35;"></div> Safety components</div>
+    </div>
+  </div>
+
+  <!-- BIG SVG DIAGRAM -->
+  <div class="diagram-wrap">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;">Detailed Engineering Diagram — All Components Labeled</div>
+    <svg viewBox="0 0 1100 680" width="100%" style="min-width:800px;font-family:'Barlow',sans-serif;">
+
+      <!-- Background grid -->
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e3a5f" stroke-width="0.5" opacity="0.4"/>
+        </pattern>
+        <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#00d4ff"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#00ff9d"/>
+        </marker>
+        <marker id="arrowYellow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#ffd93d"/>
+        </marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#ff4444"/>
+        </marker>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <rect width="1100" height="680" fill="#111827"/>
+      <rect width="1100" height="680" fill="url(#grid)"/>
+
+      <!-- ── POWER SOURCE (left) ── -->
+      <rect x="20" y="260" width="110" height="160" rx="10" fill="#1a2234" stroke="#ffd93d" stroke-width="2"/>
+      <rect x="20" y="260" width="110" height="36" rx="10" fill="#2a3040"/>
+      <rect x="20" y="284" width="110" height="12" fill="#2a3040"/>
+      <text x="75" y="282" text-anchor="middle" fill="#ffd93d" font-size="11" font-weight="700">POWER SOURCE</text>
+      <!-- battery symbol -->
+      <rect x="50" y="305" width="50" height="80" rx="4" fill="#0a0f1a" stroke="#ffd93d" stroke-width="1.5"/>
+      <rect x="60" y="300" width="10" height="6" rx="2" fill="#ffd93d"/>
+      <rect x="80" y="300" width="10" height="6" rx="2" fill="#ffd93d"/>
+      <line x1="55" y1="325" x2="95" y2="325" stroke="#ffd93d" stroke-width="2"/>
+      <line x1="62" y1="340" x2="88" y2="340" stroke="#ffd93d" stroke-width="1.5"/>
+      <line x1="55" y1="355" x2="95" y2="355" stroke="#ffd93d" stroke-width="2"/>
+      <line x1="62" y1="370" x2="88" y2="370" stroke="#ffd93d" stroke-width="1.5"/>
+      <text x="75" y="400" text-anchor="middle" fill="#ffd93d" font-size="10">12V · 20Ah</text>
+      <text x="75" y="415" text-anchor="middle" fill="#64748b" font-size="9">Battery / Solar / Alt.</text>
+
+      <!-- Electrical wire to PWM -->
+      <line x1="130" y1="320" x2="180" y2="320" stroke="#ffd93d" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrowYellow)"/>
+      <text x="155" y="313" text-anchor="middle" fill="#ffd93d" font-size="9">+12V DC</text>
+
+      <!-- ── PWM CONTROLLER ── -->
+      <rect x="180" y="275" width="120" height="100" rx="10" fill="#1a2234" stroke="#ffd93d" stroke-width="2"/>
+      <text x="240" y="294" text-anchor="middle" fill="#ffd93d" font-size="11" font-weight="700">PWM CONTROLLER</text>
+      <rect x="195" y="302" width="90" height="55" rx="4" fill="#0a0f1a" stroke="#ffd93d" stroke-width="1"/>
+      <!-- PWM display simulation -->
+      <rect x="200" y="308" width="80" height="20" rx="2" fill="#001100"/>
+      <text x="240" y="322" text-anchor="middle" fill="#00ff9d" font-size="10" class="mono">DUTY: 78%</text>
+      <rect x="200" y="332" width="30" height="18" rx="3" fill="#2a3040" stroke="#ffd93d" stroke-width="1"/>
+      <text x="215" y="344" text-anchor="middle" fill="#ffd93d" font-size="9">ADJ</text>
+      <text x="240" y="368" text-anchor="middle" fill="#64748b" font-size="9">Controls current</text>
+      <!-- PWM to safety relay -->
+      <line x1="300" y1="315" x2="340" y2="315" stroke="#ffd93d" stroke-width="2.5" marker-end="url(#arrowYellow)"/>
+
+      <!-- ── SAFETY RELAY + FUSE ── -->
+      <rect x="340" y="282" width="100" height="85" rx="10" fill="#1a2234" stroke="#ff6b35" stroke-width="2"/>
+      <text x="390" y="298" text-anchor="middle" fill="#ff6b35" font-size="10" font-weight="700">SAFETY</text>
+      <!-- Fuse symbol -->
+      <rect x="355" y="308" width="35" height="16" rx="8" fill="#0a0f1a" stroke="#ffd93d" stroke-width="1.5"/>
+      <line x1="350" y1="316" x2="355" y2="316" stroke="#ffd93d" stroke-width="2"/>
+      <line x1="390" y1="316" x2="396" y2="316" stroke="#ffd93d" stroke-width="2"/>
+      <text x="372" y="320" text-anchor="middle" fill="#ffd93d" font-size="8">20A</text>
+      <!-- Relay -->
+      <rect x="405" y="305" width="24" height="22" rx="3" fill="#0a0f1a" stroke="#ff6b35" stroke-width="1.5"/>
+      <circle cx="417" cy="316" r="5" fill="#ff6b35" opacity="0.6"/>
+      <text x="390" y="345" text-anchor="middle" fill="#64748b" font-size="9">Fuse · Relay</text>
+      <text x="390" y="357" text-anchor="middle" fill="#64748b" font-size="9">Auto shut-off</text>
+      <!-- wire to cell -->
+      <line x1="440" y1="316" x2="490" y2="316" stroke="#ffd93d" stroke-width="2.5" marker-end="url(#arrowYellow)"/>
+
+      <!-- ── WATER RESERVOIR ── -->
+      <rect x="450" y="480" width="120" height="100" rx="10" fill="#1a2234" stroke="#0099cc" stroke-width="2"/>
+      <text x="510" y="498" text-anchor="middle" fill="#0099cc" font-size="11" font-weight="700">WATER TANK</text>
+      <!-- water fill graphic -->
+      <rect x="460" y="505" width="100" height="68" rx="4" fill="#0a1628"/>
+      <rect x="460" y="530" width="100" height="43" rx="0 0 4 4" fill="#003355" opacity="0.9"/>
+      <!-- water waves -->
+      <path d="M460,530 Q480,525 500,530 Q520,535 540,530 Q555,527 560,530" fill="none" stroke="#0099cc" stroke-width="1.5" opacity="0.8"/>
+      <text x="510" y="548" text-anchor="middle" fill="#0099cc" font-size="9">Distilled water</text>
+      <text x="510" y="560" text-anchor="middle" fill="#0099cc" font-size="9">+ 20% KOH</text>
+      <text x="510" y="572" text-anchor="middle" fill="#64748b" font-size="8">Keep filled above MIN</text>
+      <!-- water pipe up to cell -->
+      <line x1="510" y1="480" x2="510" y2="430" stroke="#0099cc" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <text x="525" y="456" fill="#0099cc" font-size="9">Water in</text>
+
+      <!-- ── ELECTROLYSIS CELL (MAIN) ── -->
+      <rect x="450" y="80" width="160" height="340" rx="12" fill="#0d1f3c" stroke="#00d4ff" stroke-width="2.5" filter="url(#glow)"/>
+      <rect x="450" y="80" width="160" height="36" rx="12" fill="#1a3a5c"/>
+      <rect x="450" y="104" width="160" height="12" fill="#1a3a5c"/>
+      <text x="530" y="104" text-anchor="middle" fill="#00d4ff" font-size="12" font-weight="700">ELECTROLYSIS CELL</text>
+
+      <!-- plates visual (11 plates) -->
+      <g id="plates">
+        <!-- draw 11 plate slots -->
+        <rect x="465" y="125" width="130" height="280" rx="4" fill="#0a1628"/>
+        <!-- plate lines -->
+        <rect x="468" y="130" width="124" height="18" rx="2" fill="#1e3a5f" stroke="#00d4ff" stroke-width="0.5"/>
+        <rect x="468" y="152" width="124" height="18" rx="2" fill="#2a2a2a" stroke="#888" stroke-width="0.5"/>
+        <rect x="468" y="174" width="124" height="18" rx="2" fill="#1e3a5f" stroke="#00d4ff" stroke-width="0.5"/>
+        <rect x="468" y="196" width="124" height="18" rx="2" fill="#2a2a2a" stroke="#888" stroke-width="0.5"/>
+        <rect x="468" y="218" width="124" height="18" rx="2" fill="#1e3a5f" stroke="#00d4ff" stroke-width="0.5"/>
+        <rect x="468" y="240" width="124" height="18" rx="2" fill="#2a2a2a" stroke="#888" stroke-width="0.5"/>
+        <rect x="468" y="262" width="124" height="18" rx="2" fill="#1e3a5f" stroke="#00d4ff" stroke-width="0.5"/>
+        <rect x="468" y="284" width="124" height="18" rx="2" fill="#2a2a2a" stroke="#888" stroke-width="0.5"/>
+        <rect x="468" y="306" width="124" height="18" rx="2" fill="#1e3a5f" stroke="#00d4ff" stroke-width="0.5"/>
+        <rect x="468" y="328" width="124" height="18" rx="2" fill="#2a2a2a" stroke="#888" stroke-width="0.5"/>
+        <rect x="468" y="350" width="124" height="18" rx="2" fill="#1e3a5f" stroke="#00d4ff" stroke-width="0.5"/>
+        <!-- spacer = EPDM gaskets -->
+        <text x="530" y="172" text-anchor="middle" fill="#00aaff" font-size="7" opacity="0.5">CATHODE (−)</text>
+        <text x="530" y="194" text-anchor="middle" fill="#888" font-size="7" opacity="0.5">EPDM GASKET</text>
+        <text x="530" y="216" text-anchor="middle" fill="#00aaff" font-size="7" opacity="0.5">NEUTRAL</text>
+
+        <!-- Labels left side -->
+        <text x="456" y="142" text-anchor="end" fill="#00d4ff" font-size="8">+</text>
+        <text x="456" y="164" text-anchor="end" fill="#888" font-size="8">N</text>
+        <text x="456" y="186" text-anchor="end" fill="#00d4ff" font-size="8">−</text>
+        <text x="456" y="208" text-anchor="end" fill="#888" font-size="8">N</text>
+        <text x="456" y="230" text-anchor="end" fill="#00d4ff" font-size="8">+</text>
+        <text x="456" y="252" text-anchor="end" fill="#888" font-size="8">N</text>
+        <text x="456" y="274" text-anchor="end" fill="#00d4ff" font-size="8">−</text>
+        <text x="456" y="296" text-anchor="end" fill="#888" font-size="8">N</text>
+        <text x="456" y="318" text-anchor="end" fill="#00d4ff" font-size="8">+</text>
+        <text x="456" y="340" text-anchor="end" fill="#888" font-size="8">N</text>
+        <text x="456" y="362" text-anchor="end" fill="#00d4ff" font-size="8">−</text>
+      </g>
+
+      <!-- threaded rod holes -->
+      <circle cx="468" cy="95" r="4" fill="#0a0f1a" stroke="#888" stroke-width="1"/>
+      <circle cx="602" cy="95" r="4" fill="#0a0f1a" stroke="#888" stroke-width="1"/>
+      <circle cx="468" cy="408" r="4" fill="#0a0f1a" stroke="#888" stroke-width="1"/>
+      <circle cx="602" cy="408" r="4" fill="#0a0f1a" stroke="#888" stroke-width="1"/>
+      <text x="440" y="416" text-anchor="end" fill="#64748b" font-size="8">M6 rod</text>
+
+      <!-- H2 outlet top -->
+      <rect x="510" y="68" width="40" height="16" rx="4" fill="#003355" stroke="#0099cc" stroke-width="1.5"/>
+      <text x="530" y="80" text-anchor="middle" fill="#0099cc" font-size="8">H₂+O₂</text>
+      <line x1="530" y1="68" x2="530" y2="50" stroke="#0099cc" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+      <!-- annotation box for cell -->
+      <rect x="630" y="90" width="160" height="90" rx="8" fill="#0d1f3c" stroke="#00d4ff" stroke-width="1" stroke-dasharray="4,2"/>
+      <text x="640" y="107" fill="#00d4ff" font-size="10" font-weight="700">CELL SPECS</text>
+      <text x="640" y="123" fill="#e2e8f0" font-size="9">Plates: 316L stainless steel</text>
+      <text x="640" y="138" fill="#e2e8f0" font-size="9">Size: 100×100×1.5 mm each</text>
+      <text x="640" y="153" fill="#e2e8f0" font-size="9">Count: 11 series + neutrals</text>
+      <text x="640" y="168" fill="#e2e8f0" font-size="9">Voltage: 2.0–2.4V per cell</text>
+      <text x="640" y="183" fill="#e2e8f0" font-size="9">Current: 8–15 A operating</text>
+      <line x1="630" y1="135" x2="610" y2="200" stroke="#00d4ff" stroke-width="1" stroke-dasharray="4,2"/>
+
+      <!-- ── GAS SEPARATOR / BUBBLER ── -->
+      <rect x="700" y="200" width="110" height="140" rx="10" fill="#1a2234" stroke="#0099cc" stroke-width="2"/>
+      <text x="755" y="220" text-anchor="middle" fill="#0099cc" font-size="11" font-weight="700">BUBBLER</text>
+      <text x="755" y="234" text-anchor="middle" fill="#0099cc" font-size="9">Water Trap + Seal</text>
+      <!-- bubbler body -->
+      <rect x="715" y="240" width="80" height="90" rx="6" fill="#0a1628"/>
+      <!-- water level -->
+      <rect x="715" y="280" width="80" height="50" rx="0 0 6 6" fill="#003355" opacity="0.8"/>
+      <!-- inlet tube going below water -->
+      <line x1="735" y1="240" x2="735" y2="300" stroke="#888" stroke-width="2"/>
+      <circle cx="735" cy="295" r="3" fill="#0099cc" opacity="0.6"/>
+      <!-- outlet tube above water -->
+      <line x1="775" y1="240" x2="775" y2="265" stroke="#888" stroke-width="2"/>
+      <!-- bubbles -->
+      <circle cx="738" cy="285" r="2.5" fill="none" stroke="#00d4ff" stroke-width="1" opacity="0.8"/>
+      <circle cx="742" cy="272" r="2" fill="none" stroke="#00d4ff" stroke-width="1" opacity="0.6"/>
+      <circle cx="735" cy="262" r="1.5" fill="none" stroke="#00d4ff" stroke-width="1" opacity="0.4"/>
+      <text x="755" y="322" text-anchor="middle" fill="#0099cc" font-size="9">Water level</text>
+      <text x="755" y="334" text-anchor="middle" fill="#0099cc" font-size="9">MIN ──── MAX</text>
+
+      <!-- gas from cell to bubbler -->
+      <path d="M530,50 Q530,30 655,30 Q700,30 700,270" fill="none" stroke="#0099cc" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrowBlue)"/>
+      <text x="600" y="22" fill="#0099cc" font-size="9">Mixed H₂+O₂</text>
+
+      <!-- H2 out from bubbler -->
+      <line x1="810" y1="270" x2="850" y2="270" stroke="#00aaff" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <text x="825" y="262" text-anchor="middle" fill="#00aaff" font-size="9">H₂ only</text>
+
+      <!-- ── O2 VENT ── -->
+      <rect x="700" y="370" width="110" height="50" rx="8" fill="#1a0a0a" stroke="#ff4444" stroke-width="1.5"/>
+      <text x="755" y="390" text-anchor="middle" fill="#ff4444" font-size="10" font-weight="700">O₂ VENT</text>
+      <text x="755" y="406" text-anchor="middle" fill="#64748b" font-size="9">To atmosphere ↑ safe</text>
+      <line x1="755" y1="340" x2="755" y2="370" stroke="#ff4444" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrowRed)"/>
+      <text x="767" y="358" fill="#ff4444" font-size="8">O₂</text>
+
+      <!-- ── FLASHBACK ARRESTOR ── -->
+      <rect x="850" y="246" width="90" height="50" rx="8" fill="#1a1000" stroke="#ff6b35" stroke-width="2"/>
+      <text x="895" y="266" text-anchor="middle" fill="#ff6b35" font-size="10" font-weight="700">FLASHBACK</text>
+      <text x="895" y="279" text-anchor="middle" fill="#ff6b35" font-size="10">ARRESTOR</text>
+      <text x="895" y="292" text-anchor="middle" fill="#64748b" font-size="8">Sintered SS · 40μm</text>
+      <!-- arrow out -->
+      <line x1="940" y1="270" x2="980" y2="270" stroke="#00aaff" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+      <!-- ── SOLENOID VALVE ── -->
+      <rect x="980" y="250" width="80" height="44" rx="8" fill="#1a1000" stroke="#ff6b35" stroke-width="1.5"/>
+      <text x="1020" y="268" text-anchor="middle" fill="#ff6b35" font-size="9" font-weight="700">SOLENOID</text>
+      <text x="1020" y="280" text-anchor="middle" fill="#ff6b35" font-size="9">VALVE</text>
+      <text x="1020" y="292" text-anchor="middle" fill="#64748b" font-size="8">Auto shut-off</text>
+      <line x1="1020" y1="250" x2="390" y2="320" stroke="#ffd93d" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>
+
+      <!-- H2 to end use -->
+      <line x1="1060" y1="271" x2="1090" y2="271" stroke="#00ff9d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+      <!-- ── END USE BOX ── -->
+      <rect x="1055" y="100" width="38" height="330" rx="8" fill="#0a1f0a" stroke="#00ff9d" stroke-width="2"/>
+      <text x="1074" y="145" text-anchor="middle" fill="#00ff9d" font-size="9" font-weight="700" transform="rotate(-90,1074,145)">H₂ TO COOKING STOVE / ENGINE</text>
+
+      <!-- ── H2 SENSOR ── -->
+      <rect x="850" y="370" width="90" height="60" rx="8" fill="#0a0f1a" stroke="#ffd93d" stroke-width="1.5"/>
+      <text x="895" y="390" text-anchor="middle" fill="#ffd93d" font-size="10" font-weight="700">H₂ SENSOR</text>
+      <text x="895" y="403" text-anchor="middle" fill="#ffd93d" font-size="9">MQ-8 Module</text>
+      <circle cx="895" cy="415" r="6" fill="#ffd93d" opacity="0.3"/>
+      <circle cx="895" cy="415" r="3" fill="#ffd93d"/>
+      <text x="895" y="425" text-anchor="middle" fill="#64748b" font-size="8">Alarm at 0.4%</text>
+
+      <!-- ── TEMPERATURE SENSOR ── -->
+      <rect x="350" y="400" width="90" height="55" rx="8" fill="#0a0f1a" stroke="#ffd93d" stroke-width="1.5"/>
+      <text x="395" y="418" text-anchor="middle" fill="#ffd93d" font-size="9" font-weight="700">TEMP SENSOR</text>
+      <text x="395" y="431" text-anchor="middle" fill="#ffd93d" font-size="9">NTC 10K on cell</text>
+      <text x="395" y="444" text-anchor="middle" fill="#64748b" font-size="8">Cut-off at 75°C</text>
+      <line x1="440" y1="427" x2="470" y2="380" stroke="#ffd93d" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+      <!-- ── PRESSURE RELIEF ── -->
+      <rect x="350" y="170" width="90" height="60" rx="8" fill="#1a0a0a" stroke="#ff4444" stroke-width="1.5"/>
+      <text x="395" y="190" text-anchor="middle" fill="#ff4444" font-size="9" font-weight="700">PRESSURE</text>
+      <text x="395" y="202" text-anchor="middle" fill="#ff4444" font-size="9">RELIEF VALVE</text>
+      <text x="395" y="215" text-anchor="middle" fill="#64748b" font-size="8">Set at 0.5 bar</text>
+      <text x="395" y="226" text-anchor="middle" fill="#64748b" font-size="8">→ vents to air</text>
+      <line x1="450" y1="200" x2="470" y2="200" stroke="#ff4444" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+      <!-- legend corner -->
+      <rect x="20" y="20" width="240" height="110" rx="8" fill="#111827" stroke="#1e3a5f" stroke-width="1"/>
+      <text x="30" y="40" fill="#00d4ff" font-size="11" font-weight="700">LEGEND</text>
+      <line x1="30" y1="52" x2="70" y2="52" stroke="#ffd93d" stroke-width="2.5" stroke-dasharray="6,3"/>
+      <text x="78" y="56" fill="#e2e8f0" font-size="9">DC Electrical power</text>
+      <line x1="30" y1="68" x2="70" y2="68" stroke="#0099cc" stroke-width="2.5" stroke-dasharray="6,3"/>
+      <text x="78" y="72" fill="#e2e8f0" font-size="9">Water flow</text>
+      <line x1="30" y1="84" x2="70" y2="84" stroke="#00aaff" stroke-width="2.5"/>
+      <text x="78" y="88" fill="#e2e8f0" font-size="9">Hydrogen gas (H₂)</text>
+      <line x1="30" y1="100" x2="70" y2="100" stroke="#ff4444" stroke-width="2" stroke-dasharray="4,2"/>
+      <text x="78" y="104" fill="#e2e8f0" font-size="9">Oxygen (vented)</text>
+      <line x1="30" y1="116" x2="70" y2="116" stroke="#ff6b35" stroke-width="2.5"/>
+      <text x="78" y="120" fill="#e2e8f0" font-size="9">Safety components</text>
+
+      <!-- TITLE -->
+      <text x="1090" y="30" text-anchor="end" fill="#00d4ff" font-size="14" font-weight="900" font-family="'Barlow Condensed',sans-serif">HydroGen Home v1.0</text>
+      <text x="1090" y="48" text-anchor="end" fill="#64748b" font-size="10">Alkaline Dry-Cell Electrolyser · 12V · 1–5 L/min H₂</text>
+    </svg>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">🖨️ Print This Guide</button>
+  <button class="print-btn" style="background:var(--accent2)" onclick="showTab('build')">🔧 Start Building →</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ TAB 2: COMPONENTS -->
+<div class="tab-content" id="tab-components">
+  <div class="section-title">Every Component Explained</div>
+  <p class="section-sub">What each part does, why it matters, what happens if you skip it.</p>
+
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(0,212,255,0.15);">⚡</div>
+        <h3>Electrolysis Cell Stack</h3>
+        <span class="comp-num">C-01</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Material</span><span class="spec-val">316L stainless steel</span></div>
+        <div class="spec-row"><span class="spec-label">Plate size</span><span class="spec-val">100×100×1.5 mm</span></div>
+        <div class="spec-row"><span class="spec-label">Number of plates</span><span class="spec-val">11 active + 10 gaskets</span></div>
+        <div class="spec-row"><span class="spec-label">Operating voltage</span><span class="spec-val">13.2V total (12V system)</span></div>
+        <div class="spec-row"><span class="spec-label">Operating current</span><span class="spec-val">8–15A</span></div>
+        <div class="spec-row"><span class="spec-label">H₂ output</span><span class="spec-val">~1 L/min at 12A</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">The heart of your device. Electricity enters through the end plates, splitting water into H₂ (negative plate) and O₂ (positive plate). DO NOT use 304 grade steel — it corrodes in KOH within months.</p>
+        <span class="cost-badge">₹2,160 for 12 plates</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(0,153,204,0.15);">💧</div>
+        <h3>KOH Electrolyte Solution</h3>
+        <span class="comp-num">C-02</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Chemical</span><span class="spec-val">Potassium Hydroxide (KOH)</span></div>
+        <div class="spec-row"><span class="spec-label">Concentration</span><span class="spec-val">20–28% by weight</span></div>
+        <div class="spec-row"><span class="spec-label">Base liquid</span><span class="spec-val">DISTILLED water only</span></div>
+        <div class="spec-row"><span class="spec-label">Conductivity</span><span class="spec-val">0.6–1.2 S/cm</span></div>
+        <div class="spec-row"><span class="spec-label">Mix ratio</span><span class="spec-val">200g KOH per 800mL water</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">Makes water conduct electricity efficiently. NEVER use salt water — it produces chlorine gas which is toxic. NEVER use tap water — minerals deposit on plates and kill efficiency within weeks.</p>
+        <span class="cost-badge">₹85 per batch</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(150,100,0,0.2);">🔲</div>
+        <h3>EPDM Gaskets</h3>
+        <span class="comp-num">C-03</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Material</span><span class="spec-val">EPDM rubber</span></div>
+        <div class="spec-row"><span class="spec-label">Thickness</span><span class="spec-val">2–3 mm</span></div>
+        <div class="spec-row"><span class="spec-label">Quantity</span><span class="spec-val">10 gaskets per stack</span></div>
+        <div class="spec-row"><span class="spec-label">Bolt torque</span><span class="spec-val">3.0–4.0 N·m (even!)</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">Seals each cell so gas and liquid cannot mix between cells. EPDM resists KOH corrosion for 5+ years. DO NOT use silicone, natural rubber, or foam — KOH dissolves them within weeks causing leaks.</p>
+        <span class="cost-badge">₹495 for full set</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(255,200,0,0.15);">🎛️</div>
+        <h3>PWM Controller</h3>
+        <span class="comp-num">C-04</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Input voltage</span><span class="spec-val">12V DC</span></div>
+        <div class="spec-row"><span class="spec-label">Max current</span><span class="spec-val">30A (use 20A for safety)</span></div>
+        <div class="spec-row"><span class="spec-label">Duty cycle</span><span class="spec-val">0–100% adjustable</span></div>
+        <div class="spec-row"><span class="spec-label">Purpose</span><span class="spec-val">Controls H₂ output rate</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">By adjusting duty cycle (% of time power is ON), you control how fast gas is produced and how hot the cell runs. Set to ~70–80% for best efficiency. Prevents overheating. Available at any electronics shop.</p>
+        <span class="cost-badge">₹150–300</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(0,153,204,0.15);">💦</div>
+        <h3>Bubbler / Water Trap</h3>
+        <span class="comp-num">C-05</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Container</span><span class="spec-val">500mL HDPE bottle</span></div>
+        <div class="spec-row"><span class="spec-label">Fill with</span><span class="spec-val">Plain distilled water</span></div>
+        <div class="spec-row"><span class="spec-label">Inlet tube depth</span><span class="spec-val">3 cm below water surface</span></div>
+        <div class="spec-row"><span class="spec-label">Outlet tube</span><span class="spec-val">Above water (headspace)</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">Three jobs: (1) removes KOH mist from gas, (2) water seal blocks flashback into cell, (3) shows user gas is flowing via visible bubbles. Simple but CRITICAL. Cost is ₹30 in materials — never skip it.</p>
+        <span class="cost-badge">₹30–180</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(255,100,50,0.15);">🛡️</div>
+        <h3>Flashback Arrestor</h3>
+        <span class="comp-num">C-06 ⚠️ MANDATORY</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Material</span><span class="spec-val">Sintered SS or bronze</span></div>
+        <div class="spec-row"><span class="spec-label">Pore size</span><span class="spec-val">≤150 microns</span></div>
+        <div class="spec-row"><span class="spec-label">Pressure rating</span><span class="spec-val">≥5 bar</span></div>
+        <div class="spec-row"><span class="spec-label">Position</span><span class="spec-val">Between bubbler and stove</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">If a flame travels backward from the stove into the hydrogen line, this stops it from reaching the generator. The porous metal matrix quenches the flame. This is what makes the system safe. NEVER sell or use this device without one.</p>
+        <span class="cost-badge">₹200–600</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(255,200,50,0.15);">🔌</div>
+        <h3>Solenoid Valve (Auto Shut-off)</h3>
+        <span class="comp-num">C-07</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Type</span><span class="spec-val">Normally Closed (NC)</span></div>
+        <div class="spec-row"><span class="spec-label">Voltage</span><span class="spec-val">12V DC</span></div>
+        <div class="spec-row"><span class="spec-label">Port size</span><span class="spec-val">1/4 inch BSP</span></div>
+        <div class="spec-row"><span class="spec-label">Wired to</span><span class="spec-val">Ignition / stove switch</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">Opens ONLY when power is applied (ignition on). Fails CLOSED — if power is lost, the valve automatically seals the hydrogen line. This means if your wiring fails or battery dies, gas stops flowing automatically. NC type is essential.</p>
+        <span class="cost-badge">₹200–400</span>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-icon" style="background:rgba(255,200,50,0.15);">🌡️</div>
+        <h3>Temperature Sensor + Cut-off</h3>
+        <span class="comp-num">C-08</span>
+      </div>
+      <div class="comp-card-body">
+        <div class="spec-row"><span class="spec-label">Sensor type</span><span class="spec-val">NTC thermistor 10KΩ</span></div>
+        <div class="spec-row"><span class="spec-label">Cut-off temp</span><span class="spec-val">75–80°C</span></div>
+        <div class="spec-row"><span class="spec-label">Action</span><span class="spec-val">Relay disconnects power</span></div>
+        <div class="spec-row"><span class="spec-label">Mount location</span><span class="spec-val">On cell body (outside)</span></div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;">Attach to outer wall of cell with thermal paste. If cell overheats (too much current, hot day, clogged plates), the relay automatically cuts power. Cell cools down, user resets. Prevents boiling electrolyte and cell damage.</p>
+        <span class="cost-badge">₹80–200</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ TAB 3: BUILD STEPS -->
+<div class="tab-content" id="tab-build">
+  <div class="section-title">Step-by-Step Build Guide</div>
+  <p class="section-sub">Follow these steps in order. Do not skip any step. Each one matters for safety and performance.</p>
+
+  <div class="warn-box">
+    <span class="icon">🥽</span>
+    <p><strong>Before you start:</strong> Buy safety goggles and chemical-resistant gloves before handling KOH. KOH solution burns skin and eyes. Wear them every time you work with the electrolyte. Keep a bottle of clean water nearby to rinse any spills immediately.</p>
+  </div>
+
+  <div class="step-list">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Cut and Prepare the Steel Plates</h4>
+        <p>Cut 11 plates of 316L stainless steel, each exactly 100mm × 100mm × 1.5mm. Use a metal saw, angle grinder, or ask a local fabricator to laser cut them (best option for consistency).</p>
+        <ul>
+          <li><strong>Drill 4 corner holes</strong> in each plate — 7mm diameter, 8mm from each corner — for the M6 threaded rods</li>
+          <li><strong>Deburr all edges</strong> with a file — sharp edges cause premature corrosion at those points</li>
+          <li><strong>Degrease</strong>: soak plates in acetone for 10 minutes, then rinse with distilled water and air dry</li>
+          <li><strong>Pre-condition</strong>: soak plates in 20% KOH solution for 24 hours before first use — this builds a protective oxide layer</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Cut the EPDM Gaskets</h4>
+        <p>Cut 10 gaskets from EPDM rubber sheet (2mm thick). Each gasket must match the plate size exactly — 100mm × 100mm — with the same 4 corner holes as the plates.</p>
+        <ul>
+          <li>Make a steel template plate with holes — use it to mark every gasket identically</li>
+          <li>Use a sharp knife and steel ruler — blunt cuts cause uneven sealing and leaks</li>
+          <li><strong>The gasket seals the space between adjacent plates</strong> — the electrolyte fills this space</li>
+          <li>Test each gasket for tears or thin spots before assembly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Assemble the Cell Stack</h4>
+        <p>Alternate plates and gaskets: PLATE → GASKET → PLATE → GASKET → ... ending with a PLATE. This gives you 11 plates and 10 gaskets.</p>
+        <ul>
+          <li>Thread 4 M6 SS rods through the corner holes — use HDPE or polypropylene end blocks, not bare metal, to prevent electrical short circuit at the ends</li>
+          <li>The first and last plates connect to your positive (+) and negative (−) DC supply terminals</li>
+          <li>All middle plates are "neutral" — they are not wired to anything</li>
+          <li><strong>Torque all nuts to exactly 3.5 N·m</strong> in a cross pattern (like car wheel nuts) — uneven torque = uneven seal = leaks</li>
+          <li>After tightening: do a visual inspection — no gasket should be visibly squeezing out from the sides</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Add Gas Fittings — Top and Bottom</h4>
+        <p>Drill one hole in the top of the stack housing for the gas outlet. Drill one hole at the bottom for the electrolyte fill/drain. Use HDPE or polypropylene barb fittings — never brass or copper (KOH corrodes them).</p>
+        <ul>
+          <li>Gas outlet at top: hydrogen and oxygen both rise — both exit here and separate in the bubbler</li>
+          <li>Fill port at bottom: screw cap with O-ring seal for filling and draining electrolyte</li>
+          <li>Apply PTFE tape to all threads — KOH dissolves most sealants except PTFE</li>
+          <li>Seal test: fill with plain water first, pressurize to 0.5 bar with a hand pump, check all joints with soapy water — zero bubbles required before proceeding</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>Mix and Fill the Electrolyte</h4>
+        <p>Prepare the KOH electrolyte solution: 200g of KOH pellets dissolved in 800mL of distilled water = 20% solution.</p>
+        <ul>
+          <li><strong>⚠️ ALWAYS add KOH to water — never add water to KOH</strong> — it generates intense heat and can splatter</li>
+          <li>Stir slowly in an HDPE or polypropylene container — NOT glass (KOH etches glass) and NOT aluminium (violent reaction)</li>
+          <li>Solution will become hot during mixing — allow to cool to room temperature before filling the cell</li>
+          <li>Fill through the bottom port until electrolyte is visible at the top — then close both ports</li>
+          <li>First run: there will be air bubbles inside — run for 5 minutes then re-check electrolyte level and top up</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h4>Build the Bubbler</h4>
+        <p>Take a 500mL HDPE bottle with a cap. Drill two holes in the cap — one for the inlet tube, one for the outlet tube.</p>
+        <ul>
+          <li><strong>Inlet tube</strong>: 6mm HDPE tubing, long enough to reach 3cm below the water surface inside the bottle</li>
+          <li><strong>Outlet tube</strong>: 6mm HDPE tubing, cut short — just enters the bottle at the cap, sits in the gas headspace above water</li>
+          <li>Fill bottle with 250–300mL of plain distilled water — mark MIN and MAX lines on the outside</li>
+          <li>Seal around both tubes at the cap with food-grade silicone sealant (silicone is fine here — it only touches water, not KOH)</li>
+          <li>Label clearly: "BUBBLER — DISTILLED WATER ONLY — CHECK MONTHLY"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h4>Connect All Components in Order</h4>
+        <p>Connect the gas line in this exact order: Cell → Bubbler inlet → Bubbler outlet → Check valve → Flashback arrestor → Solenoid valve → End use (stove/engine).</p>
+        <ul>
+          <li>Use 6mm ID HDPE tubing throughout — no rubber, no vinyl (KOH degrades them)</li>
+          <li>All connections: push-fit barb fittings with a small hose clamp — check each one pulls firmly and does not slip</li>
+          <li>The <strong>O₂ vent</strong>: in the bubbler, the gas that enters is H₂+O₂ mixed. The O₂ is heavier and tends to separate. Optionally add a second smaller bubbler for O₂ separation, or vent the mixed gas and let the bubbler passively separate (simpler for home use)</li>
+          <li>Electrical connections: PWM controller → relay → fuse → cell terminals (positive to first plate, negative to last plate)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <h4>Test Before First Real Use</h4>
+        <p>Before connecting to any stove or vehicle — test the device safely outdoors or in a very well-ventilated space.</p>
+        <ul>
+          <li><strong>Pressure test</strong>: block the gas outlet, pressurize to 0.5 bar with a bicycle pump, apply soapy water to every joint — zero leaks before proceeding</li>
+          <li><strong>First run test</strong>: connect to 12V battery through PWM at 50% duty. After 2 minutes you should see steady bubbling in the bubbler. This confirms gas is being produced</li>
+          <li><strong>Current check</strong>: measure current draw with a clamp ammeter — should be 8–15A. If higher, reduce PWM duty or check for plate short circuits</li>
+          <li><strong>Temperature check</strong>: after 20 minutes at full power, touch the cell housing — it should be warm (40–55°C), NOT hot. If hot, reduce duty cycle</li>
+          <li><strong>Flow test</strong>: hold the outlet tube underwater in a glass. Count bubbles per second. At 12A you should see approximately 15–20 bubbles per second</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tip-box">
+    <span class="icon">✅</span>
+    <p><strong>You're ready to use it</strong> once: no leaks at any joint, current is 8–15A, cell stays below 65°C after 30 minutes, bubbler shows steady bubbling, solenoid shuts off gas when power is removed. ALL five must pass.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ TAB 4: MATERIALS -->
+<div class="tab-content" id="tab-materials">
+  <div class="section-title">Complete Shopping List</div>
+  <p class="section-sub">Everything you need to build one HydroMoto / HydroMini unit. Buy from IndiaMART, local fabricators, or Robu.in for electronics.</p>
+
+  <table class="mat-table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Specification</th>
+        <th>Qty</th>
+        <th>Where to Buy</th>
+        <th>Est. Cost (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="item">316L SS Sheet</td><td>1.5mm thick, cut to 100×100mm</td><td>11 plates</td><td>Steel fabricator / IndiaMART</td><td class="cost">₹2,160</td></tr>
+      <tr><td class="item">EPDM Rubber Sheet</td><td>2mm thick, 30×30cm minimum</td><td>1 sheet</td><td>Rubber supplier / IndiaMART</td><td class="cost">₹220</td></tr>
+      <tr><td class="item">HDPE End Plates</td><td>110×110×10mm, machined</td><td>2 pieces</td><td>Plastic fabricator</td><td class="cost">₹440</td></tr>
+      <tr><td class="item">M6 SS Threaded Rods</td><td>200mm length, 316 SS</td><td>4 rods</td><td>Hardware shop</td><td class="cost">₹140</td></tr>
+      <tr><td class="item">M6 SS Nuts + Washers</td><td>316 SS, full set</td><td>16 nuts + 32 washers</td><td>Hardware shop</td><td class="cost">₹120</td></tr>
+      <tr><td class="item">KOH Pellets</td><td>Industrial grade ≥90% purity</td><td>500g</td><td>Chemical supplier / IndiaMART</td><td class="cost">₹180</td></tr>
+      <tr><td class="item">Distilled Water</td><td>RO or distilled, NOT tap water</td><td>5 litres</td><td>Pharmacy / supermarket</td><td class="cost">₹80</td></tr>
+      <tr><td class="item">HDPE Bottle (Bubbler)</td><td>500mL, wide neck</td><td>1</td><td>Any shop</td><td class="cost">₹40</td></tr>
+      <tr><td class="item">HDPE Tubing</td><td>6mm ID, 8mm OD</td><td>2 metres</td><td>Industrial supply / IndiaMART</td><td class="cost">₹80</td></tr>
+      <tr><td class="item">Flashback Arrestor</td><td>Sintered SS or bronze, H₂ rated</td><td>1</td><td>Industrial gas supplier / IndiaMART</td><td class="cost">₹400</td></tr>
+      <tr><td class="item">Check Valve (Non-return)</td><td>6mm HDPE, 0.1 bar cracking pressure</td><td>2</td><td>Industrial supply</td><td class="cost">₹200</td></tr>
+      <tr><td class="item">Solenoid Valve</td><td>12V DC, Normally Closed, 1/4" BSP</td><td>1</td><td>Robu.in / IndiaMART</td><td class="cost">₹350</td></tr>
+      <tr><td class="item">Pressure Relief Valve</td><td>Spring-loaded, set 0.5 bar, SS</td><td>1</td><td>Industrial supply / IndiaMART</td><td class="cost">₹300</td></tr>
+      <tr><td class="item">PWM Controller</td><td>12V, 30A, adjustable duty cycle</td><td>1</td><td>Robu.in / Amazon / local electronics</td><td class="cost">₹250</td></tr>
+      <tr><td class="item">NTC Thermistor 10KΩ</td><td>With relay module for auto cut-off</td><td>1 set</td><td>Robu.in / electronics market</td><td class="cost">₹150</td></tr>
+      <tr><td class="item">MQ-8 H₂ Sensor</td><td>With buzzer alarm module</td><td>1</td><td>Robu.in / electronics market</td><td class="cost">₹300</td></tr>
+      <tr><td class="item">Automotive Fuse Holder</td><td>20A blade fuse, inline</td><td>1</td><td>Auto parts shop</td><td class="cost">₹50</td></tr>
+      <tr><td class="item">2.5mm² Wire</td><td>Automotive grade, red+black, 2m each</td><td>4 metres</td><td>Auto parts / electrical shop</td><td class="cost">₹120</td></tr>
+      <tr><td class="item">HDPE Barb Fittings</td><td>6mm barb, various angles</td><td>10 pieces</td><td>Industrial supply</td><td class="cost">₹200</td></tr>
+      <tr><td class="item">PTFE Thread Tape</td><td>Standard plumber's tape</td><td>2 rolls</td><td>Any hardware shop</td><td class="cost">₹30</td></tr>
+      <tr><td class="item">Chemical Gloves</td><td>Nitrile or neoprene, KOH resistant</td><td>1 pair</td><td>Safety shop / pharmacy</td><td class="cost">₹80</td></tr>
+      <tr><td class="item">Safety Goggles</td><td>Chemical splash proof</td><td>1 pair</td><td>Safety shop / hardware</td><td class="cost">₹120</td></tr>
+      <tr class="total-row">
+        <td colspan="4"><strong>TOTAL ESTIMATED COST — One Complete Unit</strong></td>
+        <td class="cost"><strong>≈ ₹6,010</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tip-box">
+    <span class="icon">💡</span>
+    <p><strong>Buy in bulk for production:</strong> Ordering 10 sets of plates from one fabricator reduces plate cost by ~35%. Buying KOH in 5kg bags (₹600) instead of small packs saves ₹300+ per batch. At 20 units/month, materials cost drops to approximately ₹4,800 per unit.</p>
+  </div>
+
+  <div class="warn-box">
+    <span class="icon">⚠️</span>
+    <p><strong>Never substitute these items:</strong> 304 for 316L steel (corrodes fast in KOH), silicone or rubber for EPDM gaskets (dissolves in KOH), tap water for distilled water (mineral deposits kill efficiency), vinyl tubing for HDPE (softens and leaks with KOH).</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ TAB 5: USES -->
+<div class="tab-content" id="tab-uses">
+  <div class="section-title">How to Use Your Generator</div>
+  <p class="section-sub">Three proven applications — cooking, vehicle fuel, and generator supplement. Real savings for tier-3 cities and rural homes.</p>
+
+  <div class="uses-grid">
+    <div class="use-card">
+      <div class="use-icon">🍳</div>
+      <h3>Cooking Stove — Replace LPG</h3>
+      <p>Connect H₂ outlet to a modified burner tip on your existing gas stove. Hydrogen burns hotter and cleaner than LPG. Mix with remaining LPG or run on H₂ alone for small burners.</p>
+      <p style="margin-top:8px;font-size:12px;color:#64748b;">Flow required: 2–4 L/min H₂ for a small cooking burner. Your 12A cell produces ~1 L/min — run two cells in parallel for cooking, or supplement an LPG flame (reduces LPG use by 30–50%).</p>
+      <span class="savings">Save ₹300–600/month on LPG</span>
+    </div>
+
+    <div class="use-card">
+      <div class="use-icon">🛺</div>
+      <h3>Two-Wheeler / Auto Engine</h3>
+      <p>Feed H₂ into the air intake of a petrol engine (upstream of carburetor). This enriches combustion and improves fuel burn completeness.</p>
+      <p style="margin-top:8px;font-size:12px;color:#64748b;">Connect output tube to air filter intake. Use 1–2 L/min H₂ (don't exceed 8% of air volume). Powers itself from the vehicle alternator — no separate battery needed while running.</p>
+      <span class="savings">Save 18–24% on petrol cost</span>
+    </div>
+
+    <div class="use-card">
+      <div class="use-icon">⚡</div>
+      <h3>Diesel Generator Supplement</h3>
+      <p>Feed H₂ into the air intake of a small diesel generator. Improves combustion efficiency, reduces black smoke, and cuts diesel consumption.</p>
+      <p style="margin-top:8px;font-size:12px;color:#64748b;">Most effective on generators above 2 kVA. Power the electrolyser from the generator output — the efficiency gain exceeds the electrical input cost. COP ≈ 1.2–1.4.</p>
+      <span class="savings">Save 12–18% on diesel</span>
+    </div>
+
+    <div class="use-card">
+      <div class="use-icon">🔆</div>
+      <h3>Solar-Powered — Daytime</h3>
+      <p>A 100W solar panel produces ~8A at 12V. Connect directly to your electrolyser. Free H₂ production during daylight hours with zero fuel cost.</p>
+      <p style="margin-top:8px;font-size:12px;color:#64748b;">Store produced H₂ in a small HDPE bag or use immediately for cooking. 6 hours of solar = ~21 litres of H₂ = approximately 1 hour of cooking fuel. Completely off-grid capable.</p>
+      <span class="savings">Zero fuel cost — runs on sunlight</span>
+    </div>
+
+    <div class="use-card">
+      <div class="use-icon">🔥</div>
+      <h3>Water Heating</h3>
+      <p>A hydrogen burner can heat water for bathing, washing, and small industrial processes. More efficient than firewood or kerosene — no smoke, no ash.</p>
+      <p style="margin-top:8px;font-size:12px;color:#64748b;">Build a simple insulated water heater box with the H₂ burner below it. 10 litres of water heats to 60°C in approximately 15 minutes at 3 L/min H₂.</p>
+      <span class="savings">Replace kerosene/firewood</span>
+    </div>
+
+    <div class="use-card">
+      <div class="use-icon">🏘️</div>
+      <h3>Community Shared Unit</h3>
+      <p>One larger unit (HydroHome, 5–15 L/min) can serve 3–5 households via shared piping. Managed by a local cooperative or entrepreneur charging per-use.</p>
+      <p style="margin-top:8px;font-size:12px;color:#64748b;">Business model: install one large unit, charge ₹5–10 per hour of cooking fuel equivalent. Recovers equipment cost in 4–6 months. Ideal for streets or apartment blocks with LPG shortage.</p>
+      <span class="savings">Revenue model for entrepreneur</span>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    <span class="icon">🏠</span>
+    <p><strong>Indoor use:</strong> Always ensure the room has cross-ventilation (two open windows or one window + door). Hydrogen rises and disperses rapidly — in ventilated spaces it cannot accumulate to dangerous levels. The MQ-8 sensor will alarm long before any danger level is reached.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ TAB 6: SCIENCE -->
+<div class="tab-content" id="tab-science">
+  <div class="section-title">The Science Behind Your Device</div>
+  <p class="section-sub">Understand what is actually happening inside your generator. Know it well enough to explain it to customers and regulators.</p>
+
+  <h2 style="color:var(--accent);font-size:20px;margin:24px 0 12px;">The Water Splitting Reaction</h2>
+
+  <div class="chem-box">
+    <div class="chem-row">
+      <span class="chem-label">At cathode (−)</span>
+      <span class="chem-eq">2H₂O + 2e⁻  →  <span class="chem-h2">H₂↑</span> + 2OH⁻</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">At anode (+)</span>
+      <span class="chem-eq">4OH⁻  →  <span class="chem-o2">O₂↑</span> + 2H₂O + 4e⁻</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">Overall</span>
+      <span class="chem-eq">2H₂O  →  2<span class="chem-h2">H₂</span> + <span class="chem-o2">O₂</span>  (needs 286 kJ/mol energy input)</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">Combustion</span>
+      <span class="chem-eq"><span class="chem-h2">H₂</span> + ½O₂  →  H₂O + <span style="color:#ff6b35;">heat</span>  (releases 286 kJ/mol)</span>
+    </div>
+  </div>
+
+  <h2 style="color:var(--accent);font-size:20px;margin:24px 0 12px;">How Much H₂ Does Your Cell Make? (Faraday's Law)</h2>
+  <div class="chem-box">
+    <div class="chem-row">
+      <span class="chem-label">Formula</span>
+      <span class="chem-eq">ṁ_H₂ = (η_F × I × M_H₂) / (n_e × F)</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">η_F (efficiency)</span>
+      <span class="chem-eq">0.85 – 0.95 for good alkaline cells</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">I (current)</span>
+      <span class="chem-eq">12 Amperes (your operating point)</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">M_H₂ (molar mass)</span>
+      <span class="chem-eq">2.016 g/mol</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">F (Faraday const.)</span>
+      <span class="chem-eq">96,485 C/mol</span>
+    </div>
+    <div class="chem-row">
+      <span class="chem-label">Result at 12A</span>
+      <span class="chem-eq" style="color:var(--accent2);font-size:15px;">≈ 1.13 × 10⁻⁷ kg/s  =  4.5 litres/hour of H₂</span>
+    </div>
+  </div>
+
+  <h2 style="color:var(--accent);font-size:20px;margin:24px 0 12px;">Why Is Hydrogen Better Than LPG for Combustion?</h2>
+  <table class="mat-table">
+    <thead>
+      <tr><th>Property</th><th>Hydrogen (H₂)</th><th>LPG (Propane)</th><th>Petrol Vapour</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Flame speed</td><td class="cost">291 cm/s</td><td>46 cm/s</td><td>37 cm/s</td></tr>
+      <tr><td>Flammability range in air</td><td class="cost">4 – 75%</td><td>2.1 – 9.5%</td><td>1.4 – 7.6%</td></tr>
+      <tr><td>Energy per kg (LHV)</td><td class="cost">120 MJ/kg</td><td>46.4 MJ/kg</td><td>44.5 MJ/kg</td></tr>
+      <tr><td>Combustion product</td><td class="cost">Water vapour only</td><td>CO₂ + H₂O</td><td>CO₂ + CO + HC</td></tr>
+      <tr><td>Carbon emissions</td><td class="cost">ZERO</td><td>High</td><td>Very High</td></tr>
+      <tr><td>Octane rating (RON)</td><td class="cost">130</td><td>112</td><td>91–95</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip-box" style="margin-top:24px;">
+    <span class="icon">🧠</span>
+    <p><strong>The key insight:</strong> Hydrogen's wide flammability range (4–75%) means it burns even in very lean mixtures where LPG or petrol would misfire. This allows your engine or stove to run with less total fuel and still get complete combustion — which is exactly why you see 18–24% fuel savings. You are not adding energy. You are making existing fuel burn more completely.</p>
+  </div>
+</div>
+
+</main>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
